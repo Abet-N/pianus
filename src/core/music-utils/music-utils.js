@@ -31,7 +31,7 @@ export function exposeMusicUtils() {
     urls: { C5: "./default.mp3" }, release: 1,
   }).toDestination();
   const glas = new Tone.Sampler({
-    urls: {Db6: "glas_Cis.mp3", G6: "glas_G.mp3"}, release:1,
+    urls: { Db6: "glas_Cis.mp3", G6: "glas_G.mp3" }, release:1,
   }).toDestination();
 
 

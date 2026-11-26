@@ -23,3 +23,10 @@ export function createEndpointsFromRouteConfig(node, accPath, contentArray, rout
     }
   }
 }
+
+// used to insert JavaScript function generated HTML into static HTML
+export function interpolator(template, content) {
+  return template.replace('<p replaceme></p>', content)
+}
+
+

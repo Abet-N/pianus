@@ -1,7 +1,7 @@
-import _circleOfFifthsHtml from "./circle-of-fifths.html";
-import { htmlGenPiano } from "../../shared/pianoUtils";
-import { interpolator } from "../projectUtils";
-import { htmlGenCircleOfFifths } from "../circleOfFifthsUtils";
+import _circleOfFifthsHtml from "./circleOfFifths.html";
+import { htmlGenPiano } from "../../../shared/pianoUtils";
+import { interpolator } from "../../utils/feContentUtils";
+import { htmlGenCircleOfFifths } from "./circleOfFifthsUtils";
 
 const withCircle = _circleOfFifthsHtml.replace("<!--cof-content-->", htmlGenCircleOfFifths());
 // two full octaves (3 and 4) so a scale started in the lower octave always

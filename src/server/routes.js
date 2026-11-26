@@ -1,7 +1,7 @@
-import { pianoHtml } from "./piano/piano.js";
-import { intervalGameHtml } from "./interval-game/interval-game.js";
-import { circleOfFifthsHtml } from "./circle-of-fifths/circle-of-fifths.js";
-import { sequencerHtml } from "./sequencer/sequencer.js";
+import { pianoHtml } from "./routes/piano/piano.js";
+import { intervalGameHtml } from "./routes/intervalGame/intervalGame.js";
+import { circleOfFifthsHtml } from "./routes/circleOfFifths/circleOfFifths.js";
+import { sequencerHtml } from "./routes/sequencer/sequencer.js";
 
 export const frontendRoutes = [
   { path: "/", content: "<div> I am Dashboard</div>" },
@@ -29,7 +29,7 @@ export const frontendRoutes = [
     content: sequencerHtml,
   },
 
-  {path: "/a", content: "<div><div> I am A</div><div id='router-outlet-1'></div></div>",
+  {path: "/hiddenroute", content: "<div><div> I am A</div><div id='router-outlet-1'></div></div>",
     children: [ { path: "/aa", content: "<div> I am AA</div>" } ],
   },
   { path: "/*", content: "<div> 404 Not Found</div>" },

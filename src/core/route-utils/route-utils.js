@@ -1,7 +1,7 @@
 // pure helpers (no DOM/Tone.js), used to map the sequencer's pitches onto the
 // piano keys and roll rows that represent them
 import { pitchToKeyIndex, keyIndexToPitch } from "../sequencer/format-f.js";
-import { htmlGenPiano } from "../shared/pianoUtils.js";
+import { htmlGenPiano } from "../../shared/pianoUtils.js";
 
 function pianoRouteLoad() {
       const keys = document.getElementsByClassName('piano-key');

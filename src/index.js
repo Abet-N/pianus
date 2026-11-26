@@ -1,6 +1,6 @@
-import { yo, exposeMusicUtils } from "./music-utils/music-utils.js";
-import { exposeSequencus } from "./sequencer/sequencus.js";
-import { completeRouteLoad } from "./route-utils/route-utils.js";
+import { yo, exposeMusicUtils } from "./core/music-utils/music-utils.js";
+import { exposeSequencus } from "./core/sequencer/sequencus.js";
+import { completeRouteLoad } from "./core/route-utils/route-utils.js";
 import { DateTime } from "luxon";
 import { iteratePath } from "./server/projectUtils.js";
 

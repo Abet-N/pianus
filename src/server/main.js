@@ -1,25 +1,29 @@
 const express = require("express");
 const path = require("path");
 
-import { createEndpointsFromRouteConfig } from "./feContentUtils";
+import { createEndpointsFromRouteConfig } from "./utils/feContentUtils";
 import { frontendRoutes } from "./routes";
 
 const app = express();
 
+// when compiled code is in /dist, public folder content is served, depends on webpack
 app.use(express.static(path.join(__dirname, "/public")));
 
 const apiRouter = new express.Router();
-apiRouter.get("/a", function (req, res) {
+
+// Testroute
+apiRouter.get("/yo", function (req, res) {
   res.json({ msg: "Yo" });
 });
+
 app.use("/api", apiRouter);
 
 const routeLoaderRouter = new express.Router();
 
-const routes = frontendRoutes;
+const _frontendRoutes = frontendRoutes;
 
 app.use("/fe-content", routeLoaderRouter);
-createEndpointsFromRouteConfig({children:routes},"",[],routeLoaderRouter);
+createEndpointsFromRouteConfig({children: _frontendRoutes}, "", [], routeLoaderRouter);
 
 app.get("/*", function (req, res) {
   console.log("serve app root");
