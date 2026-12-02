@@ -38,7 +38,7 @@ import {
   pitchToKeyIndex,
   withSlots,
   availableLengths,
-} from "./format-f.js";
+} from "../../shared/format-f.js";
 import { parseMidi } from "./midi.js";
 
 export const SONG_STORAGE_PREFIX = "sequencus:song:";
@@ -471,6 +471,7 @@ function createSequencus() {
   // moment it would sound. No audio, no DOM — playSong() below is the version
   // wired to actually be heard and seen.
   function reviewSong(startIndex) {
+    console.log(notes);
     const { queue, from } = scheduleQueue(
       startIndex,
       (note, index) => console.log(`[sequencus] ${index}: ${formatNoteLine(note)}`),
@@ -511,6 +512,7 @@ function createSequencus() {
   // array of them for a page with one piano per voice. The sequencer page's
   // Review button drives this too — reviewing a song now means playing it.
   function playSong(pianos, startIndex) {
+    console.log(notes);
     const pianoList = (Array.isArray(pianos) ? pianos : [pianos])
       .filter(Boolean)
       .map((el) => ({ voice: el.dataset.voice || undefined, keys: keyMapOf(el) }));

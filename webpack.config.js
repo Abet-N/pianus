@@ -34,18 +34,23 @@ var serverConfig = {
 var appConfig = {
   entry: "./src/index.js",
   output: {
-    path: path.resolve(__dirname, "dist"),
-    filename: "./public/index.js",
+    path: path.resolve(__dirname, "dist/public"),
+    filename: "index.js",
+    // lazily loaded page modules (see src/core/core-utils/route-utils.js)
+    chunkFilename: "chunks/[name].js",
+    // chunks are requested by absolute URL; a relative one would resolve
+    // against nested routes like /lernen/... and hit the index.html fallback
+    publicPath: "/",
   },
   devtool: "source-map",
   plugins: [
     new CopyPlugin({
       patterns: [
-        { from: "src/index.html", to: "public/index.html" },
-        { from: "src/styles.css", to: "public/styles.css" },
-        { from: "src/server/resources/default.mp3", to: "public/default.mp3"},
-        { from: "src/server/resources/glas_Cis.mp3", to: "public/glas_Cis.mp3"},
-        { from: "src/server/resources/glas_G.mp3", to: "public/glas_G.mp3"}
+        { from: "src/index.html", to: "index.html" },
+        { from: "src/styles.css", to: "styles.css" },
+        { from: "src/server/resources/default.mp3", to: "default.mp3"},
+        { from: "src/server/resources/glas_Cis.mp3", to: "glas_Cis.mp3"},
+        { from: "src/server/resources/glas_G.mp3", to: "glas_G.mp3"}
       ]
     })
   ],

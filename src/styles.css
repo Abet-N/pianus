@@ -761,7 +761,7 @@ html, body {
 }
 
 /* PLACEHOLDER visualization — pitch up the vertical axis, time along the
-   horizontal one. Replace together with renderRoll() in route-utils.js. */
+   horizontal one. Replace together with renderRoll() in server/routes/pages/sequencer.js. */
 .sequencer-roll {
   position: relative;
   height: 300px;

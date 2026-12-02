@@ -13,7 +13,7 @@
 //     keeps the first. Collecting them into a tempo map is the natural next step.
 //   * channel 10 (drums) is currently treated like any other channel.
 
-import { midiNoteToPitch, beatsToLength, parseMeter } from "./format-f.js";
+import { midiNoteToPitch, beatsToLength, parseMeter } from "../../shared/format-f.js";
 
 const DEFAULT_VOICE = "klavier";
 const DEFAULT_PPQ = 480;
