@@ -165,6 +165,20 @@ function sequencerRouteLoad() {
     });
   });
 
+  // the tempo can change on an existing song: it only affects how fast the
+  // song plays, and saveSong() stores whatever bpm is current. Values outside
+  // the input's range (e.g. "1" on the way to typing "120") are ignored while
+  // typing; on blur the field snaps back to the bpm actually in use.
+  const bpmMin = Number(bpmInput.min) || 1;
+  const bpmMax = Number(bpmInput.max) || Infinity;
+  bpmInput.addEventListener('input', () => {
+    const bpm = Number(bpmInput.value);
+    if (bpmInput.value !== '' && bpm >= bpmMin && bpm <= bpmMax) sequencus.setBpm(bpm);
+  });
+  bpmInput.addEventListener('change', () => {
+    bpmInput.value = sequencus.getState().bpm;
+  });
+
   // ---- writing tones -------------------------------------------------------
   // The head stays put after a write, so writing twice stacks a chord. Melody
   // entry wants the opposite, hence this toggle — off by default, as chords are
