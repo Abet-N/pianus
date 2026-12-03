@@ -24,9 +24,19 @@ export function createEndpointsFromRouteConfig(node, accPath, contentArray, rout
   }
 }
 
+
+
 // used to insert JavaScript function generated HTML into static HTML
-export function interpolator(template, content) {
-  return template.replace('<p replaceme></p>', content)
+// n: zero-based index of the placeholder occurrence to replace (default: the first).
+// If there is no nth occurrence, the template is returned unchanged.
+export function interpolator(template, content, n = 0) {
+  const PLACEHOLDER = '<p replaceme></p>';
+  let index = template.indexOf(PLACEHOLDER);
+  for(let i = 0; i < n && index !== -1; i++) {
+    index = template.indexOf(PLACEHOLDER, index + PLACEHOLDER.length);
+  }
+  if(index === -1) return template;
+  return template.slice(0, index) + template.slice(index).replace(PLACEHOLDER, content);
 }
 
 

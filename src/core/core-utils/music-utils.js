@@ -17,6 +17,50 @@ export function exposeMusicUtils() {
     11: "B",
   };
 
+  const toneMapInv = {
+    "C": 0,
+    "C#": 1,
+    "Db": 1,
+    "D": 2,
+    "D#": 3,
+    "Eb": 3,
+    "E": 4,
+    "F": 5,
+    "F#": 6,
+    "Gb": 6,
+    "G": 7,
+    "G#": 8,
+    "Ab": 8,
+    "A": 9,
+    "A#": 10,
+    "Bb": 10,
+    "B": 11,
+  }
+
+  function getToneName(index) {
+    return index > 0 ? toneMap[index] : toneMap[toneMap.length + index]
+  };
+  
+  function toneAddition(toneJSPitch, summand) {
+    // tone indexing: C1 (min) = 0, C2 = 12, B7 (max) = 83
+    const {note, octave} = toneJSPitch.match(/^(?<note>[A-Za-z]#?)(?<octave>\d+)$/).groups;
+    const newTone =  toneMapInv[note] + 12 * octave + summand;
+    const _newTone = Math.min(Math.max(newTone, 0), 83);
+    const newPitch = `${toneMap[_newTone%12]}${Math.floor(_newTone/12)}`;
+    return newPitch;
+  }
+
+  async function testFunction() {
+    //sandbox code executed on page visit
+    // setTimeout(() => {
+    //   new Tone.Synth().toDestination().triggerAttackRelease("C4", "2n");
+    // },1000);
+    // setTimeout(() => {
+    //   new Tone.Synth().toDestination().triggerAttackRelease(toneAddition("C4", 3), "2n");
+    // },2000);
+
+  }
+
   async function activateSounds() {
     await Tone.start();
   }
@@ -71,6 +115,11 @@ export function exposeMusicUtils() {
   window.triggerAttack = triggerAttack;
   window.triggerRelease = triggerRelease;
   window.changeVoice = changeVoice;
+  window.toneMap = toneMap;
+  window.toneMapInv = toneMapInv;
+
+  window.testFunction = testFunction;
+  window.toneAddition = toneAddition;
 
   changeVoice("klavier"); // default voice
 }

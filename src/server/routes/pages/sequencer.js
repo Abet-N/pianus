@@ -45,6 +45,7 @@ function sequencerRouteLoad() {
   const bpmInput = document.getElementById('sequencer-bpm');
   const meterSelect = document.getElementById('sequencer-meter');
   const nameInput = document.getElementById('sequencer-name');
+  const keySelect = document.getElementById('sequencer-key')
   const initBtn = document.getElementById('sequencer-init');
   const selectionEl = document.getElementById('sequencer-selection');
   const lengthsEl = document.getElementById('sequencer-lengths');
@@ -162,6 +163,7 @@ function sequencerRouteLoad() {
       bpm: Number(bpmInput.value),
       meter: meterSelect.value,
       name: songName(),
+      key: keySelect.value,
     });
   });
 
@@ -178,6 +180,10 @@ function sequencerRouteLoad() {
   bpmInput.addEventListener('change', () => {
     bpmInput.value = sequencus.getState().bpm;
   });
+
+  keySelect.addEventListener('change', (value) => {
+    //keySelect.value = value;
+  })
 
   // ---- writing tones -------------------------------------------------------
   // The head stays put after a write, so writing twice stacks a chord. Melody
@@ -359,7 +365,7 @@ function sequencerRouteLoad() {
   // that confirmed value actually changed (e.g. after init()/loadSong()) —
   // otherwise a name typed ahead of clicking Save would get silently
   // reverted before Save ever reads it.
-  let lastConfirmed = { bpm: undefined, name: undefined, meter: undefined };
+  let lastConfirmed = { bpm: undefined, name: undefined, meter: undefined, key: undefined };
 
   const render = (state) => {
     if (document.activeElement !== bpmInput && state.bpm !== lastConfirmed.bpm) {
@@ -375,7 +381,13 @@ function sequencerRouteLoad() {
     ) {
       meterSelect.value = state.meter;
     }
-    lastConfirmed = { bpm: state.bpm, name: state.name, meter: state.meter };
+    if(document.activeElement !== keySelect && 
+      state.key !== lastConfirmed.key &&
+      Array.from(keySelect.options).some((option) => option.value === state.key)
+    ) {
+      keySelect.value = state.key;
+    }
+    lastConfirmed = { bpm: state.bpm, name: state.name, meter: state.meter, key: state.key };
 
     const selection = state.selection;
     const isRest = selection.pitch === null || selection.pitch === undefined;
@@ -423,6 +435,7 @@ function sequencerRouteLoad() {
 
   let unsubscribe = null;
   unsubscribe = sequencus.onChange((state) => {
+    console.log('sequencus change');
     if (!isMounted()) {
       if (unsubscribe) unsubscribe(); // no unmount hook: drop the listener on first stale notify
       return;

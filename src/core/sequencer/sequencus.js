@@ -48,14 +48,14 @@ import { parseMidi } from "./midi.js";
 export const SONG_STORAGE_PREFIX = "sequencus:song:";
 export const OUTPUT_STORAGE_KEY = "sequencus:output";
 
-const DEFAULT_CONFIG = { bpm: 120, meter: "4/4", name: "untitled" };
+const DEFAULT_CONFIG = { bpm: 120, meter: "4/4", name: "untitled", key: 'C' };
 const DEFAULT_SELECTION = { pitch: "C4", length: "1/4", amp: 0.8, voice: "klavier" };
 
 function createSequencus() {
   let config = { ...DEFAULT_CONFIG };
   let meter = parseMeter(config.meter);
-  // beat (1-based) -> that beat's tones in playing order; empty beats have no entry
-  let beats = new Map();
+  // beat (1-based) -> that beat's tones in playing order; empty notes have no entry
+  let notes = new Map();
   let selection = { ...DEFAULT_SELECTION };
   // the write head is a point in time, not a tone: { beat, offset within it }.
   // The slot is derived from it, which is what lets tones share an onset.
@@ -86,30 +86,30 @@ function createSequencus() {
 
   // tones of one beat in playing order; the array position is slot - 1.
   // This is the live bucket — read it, but only mutate via insertNote/removeNote.
-  const beatNotes = (beat) => beats.get(beat) ?? EMPTY_BEAT;
+  const beatNotes = (note) => notes.get(note) ?? EMPTY_BEAT;
 
   const playingOrder = (a, b) => a.offset - b.offset || a.id - b.id;
 
   // files a tone into its beat's bucket at the position its onset dictates
   const insertNote = (note) => {
-    let bucket = beats.get(note.beat);
+    let bucket = notes.get(note.beat);
     if (!bucket) {
       bucket = [];
-      beats.set(note.beat, bucket);
+      notes.set(note.beat, bucket);
     }
     const at = bucket.findIndex((other) => playingOrder(note, other) < 0);
     bucket.splice(at === -1 ? bucket.length : at, 0, note);
   };
 
   const removeNote = (note) => {
-    const bucket = beats.get(note.beat);
+    const bucket = notes.get(note.beat);
     if (!bucket) return;
     const at = bucket.findIndex((candidate) => candidate.id === note.id);
     if (at !== -1) bucket.splice(at, 1);
-    if (bucket.length === 0) beats.delete(note.beat);
+    if (bucket.length === 0) notes.delete(note.beat);
   };
 
-  const sortedBeats = () => [...beats.keys()].sort((a, b) => a - b);
+  const sortedNotes = () => [...notes.keys()].sort((a, b) => a - b);
 
   // offsets are accumulated from tone lengths, so "same onset" needs a tolerance
   const SAME_ONSET = 1e-6;
@@ -126,7 +126,7 @@ function createSequencus() {
 
   // the whole song in playing order, as copies carrying their [beat, slot] index
   const slottedNotes = () =>
-    sortedBeats().flatMap((beat) =>
+    sortedNotes().flatMap((beat) =>
       beatNotes(beat).map((note, position) => ({ ...note, slot: position + 1 }))
     );
 
@@ -240,10 +240,11 @@ function createSequencus() {
       bpm: Number(song.bpm) || DEFAULT_CONFIG.bpm,
       meter: song.meter ?? DEFAULT_CONFIG.meter,
       name: song.name ?? DEFAULT_CONFIG.name,
+      key: song.key ?? DEFAULT_CONFIG.key,
     };
     meter = parseMeter(config.meter);
     nextId = 1;
-    beats = new Map();
+    notes = new Map();
     (song.notes ?? []).forEach((note) =>
       insertNote({
         id: nextId++,
@@ -272,7 +273,7 @@ function createSequencus() {
       name: options.name ?? DEFAULT_CONFIG.name,
     };
     meter = parseMeter(config.meter);
-    beats = new Map();
+    notes = new Map();
     nextId = 1;
     cursor = { beat: 1, offset: 0 };
     selection = { ...DEFAULT_SELECTION, ...(options.selection ?? {}) };
@@ -281,7 +282,7 @@ function createSequencus() {
   }
 
   // Changes the tempo of the current song without touching its tones — unlike
-  // init(), which starts over. Tones are stored in beats, so nothing needs
+  // init(), which starts over. Tones are stored in notes, so nothing needs
   // rescaling; the next playback and the next saveSong() pick the new bpm up.
   function setBpm(bpm) {
     const value = Number(bpm);
@@ -517,7 +518,7 @@ function createSequencus() {
   // moment it would sound. No audio, no DOM — playSong() below is the version
   // wired to actually be heard and seen.
   function reviewSong(startIndex) {
-    console.log(beats);
+    console.log(notes);
     const { queue, from } = scheduleQueue(
       startIndex,
       (note, index) => console.log(`[sequencus] ${index}: ${formatNoteLine(note)}`),
@@ -552,13 +553,29 @@ function createSequencus() {
     return matching.length > 0 ? matching : pianos.filter((piano) => piano.voice === undefined);
   };
 
+  // -------------------------------------------------------------------------
+  // Transformations
+  // -------------------------------------------------------------------------
+
+  const keyTransform = (keyIndex, targetKeyIndex, higher) => {
+    // higher = true means c1 transforms to d1 not d0
+    const _higher = higher ?? true;
+    // every single tone is shifted by this constant value
+    const delta = _higher ? targetKeyIndex - keyIndex : targetKeyIndex - 12 + keyIndex;
+    Object.values(notes).forEach((beatNotes) => {
+      beatNotes.forEach((note) => {
+        note.pitch = window.toneAddition(note.pitch, delta);
+      })
+    })
+  }
+
   // Plays the song for real: each tone sounds through its own voice
   // (window.voices) and highlights the matching key on `pianos` for exactly its
   // length. `pianos` is a single DOM element (typically `.piano-wrap`) or an
   // array of them for a page with one piano per voice. The sequencer page's
   // Review button drives this too — reviewing a song now means playing it.
   function playSong(pianos, startIndex) {
-    console.log(beats);
+    console.log(notes);
     const pianoList = (Array.isArray(pianos) ? pianos : [pianos])
       .filter(Boolean)
       .map((el) => ({ voice: el.dataset.voice || undefined, keys: keyMapOf(el) }));
@@ -690,6 +707,7 @@ function createSequencus() {
       name: config.name,
       bpm: config.bpm,
       meter: meter.text,
+      key: config.key,
       beatsPerBar: meter.beatsPerBar,
       beatUnit: meter.beatUnit,
       cursor: getIndex(),
