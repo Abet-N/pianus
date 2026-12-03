@@ -41,7 +41,7 @@ export function exposeMusicUtils() {
     return index > 0 ? toneMap[index] : toneMap[toneMap.length + index]
   };
   
-  function toneAddition(toneJSPitch, summand) {
+  function noteAddition(toneJSPitch, summand) {
     // tone indexing: C1 (min) = 0, C2 = 12, B7 (max) = 83
     const {note, octave} = toneJSPitch.match(/^(?<note>[A-Za-z]#?)(?<octave>\d+)$/).groups;
     const newTone =  toneMapInv[note] + 12 * octave + summand;
@@ -56,7 +56,7 @@ export function exposeMusicUtils() {
     //   new Tone.Synth().toDestination().triggerAttackRelease("C4", "2n");
     // },1000);
     // setTimeout(() => {
-    //   new Tone.Synth().toDestination().triggerAttackRelease(toneAddition("C4", 3), "2n");
+    //   new Tone.Synth().toDestination().triggerAttackRelease(noteAddition("C4", 3), "2n");
     // },2000);
 
   }
@@ -119,7 +119,7 @@ export function exposeMusicUtils() {
   window.toneMapInv = toneMapInv;
 
   window.testFunction = testFunction;
-  window.toneAddition = toneAddition;
+  window.noteAddition = noteAddition;
 
   changeVoice("klavier"); // default voice
 }

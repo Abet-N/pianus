@@ -271,6 +271,7 @@ function createSequencus() {
       bpm: Number(options.bpm) || DEFAULT_CONFIG.bpm,
       meter: options.meter ?? DEFAULT_CONFIG.meter,
       name: options.name ?? DEFAULT_CONFIG.name,
+      key: options.key ?? DEFAULT_CONFIG.key,
     };
     meter = parseMeter(config.meter);
     notes = new Map();
@@ -557,16 +558,50 @@ function createSequencus() {
   // Transformations
   // -------------------------------------------------------------------------
 
-  const keyTransform = (keyIndex, targetKeyIndex, higher) => {
-    // higher = true means c1 transforms to d1 not d0
-    const _higher = higher ?? true;
-    // every single tone is shifted by this constant value
-    const delta = _higher ? targetKeyIndex - keyIndex : targetKeyIndex - 12 + keyIndex;
-    Object.values(notes).forEach((beatNotes) => {
-      beatNotes.forEach((note) => {
-        note.pitch = window.toneAddition(note.pitch, delta);
-      })
-    })
+  const KEY_ROOT_CLASSES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const KEY_ROOT_PATTERN = /^\s*([A-Ga-g])([#♯b♭]?)/;
+
+  // pitch class (0–11) of a key's root: a number is taken as a pitch class,
+  // a name like "C", "F#", "Bb", "F♯m" or "A minor" is read from its root
+  // letter + accidental. null when nothing readable is given.
+  const keyRoot = (key) => {
+    if (typeof key === "number") return Number.isFinite(key) ? ((Math.round(key) % 12) + 12) % 12 : null;
+    const match = KEY_ROOT_PATTERN.exec(String(key ?? ""));
+    if (!match) return null;
+    const accidental = match[2] === "#" || match[2] === "♯" ? 1 : match[2] ? -1 : 0;
+    return (KEY_ROOT_CLASSES[match[1].toUpperCase()] + accidental + 12) % 12;
+  };
+
+  // Transposes every tone of the song from its current key (config.key) into
+  // `targetKey` (pitch class or key name), via window.noteAddition. `higher`
+  // picks the direction; left out, the shorter way round wins, so C → B moves
+  // everything down a semitone (C4 → B3) instead of up eleven (C4 → B4). A
+  // tritone counts as up. The key's suffix (e.g. the "m" of "Am") is kept.
+  // Returns the semitone delta applied.
+  function keyTransform(targetKey, higher) {
+    const to = keyRoot(targetKey);
+    if (to === null) throw new Error(`invalid target key: ${targetKey}`);
+    let from = keyRoot(config.key);
+    if (from === null) {
+      console.warn(`[sequencus] unreadable song key "${config.key}", assuming C`);
+      from = 0;
+    }
+
+    const up = (to - from + 12) % 12;
+    const goUp = higher ?? up <= 6;
+    const delta = up === 0 ? 0 : goUp ? up : up - 12;
+
+    if (delta !== 0) {
+      notes.forEach((bucket) => {
+        bucket.forEach((note) => {
+          if (note.pitch !== null) note.pitch = window.noteAddition(note.pitch, delta);
+        });
+      });
+    }
+    const suffix = String(config.key ?? "").replace(KEY_ROOT_PATTERN, "");
+    config.key = `${window.toneMap[to]}${suffix}`;
+    notify();
+    return delta;
   }
 
   // Plays the song for real: each tone sounds through its own voice
@@ -728,6 +763,7 @@ function createSequencus() {
     newTone, newPause, deleteTone, editTone,
     indexStep, jumpIndex, getIndex,
     reviewSong, playSong, stopReview,
+    keyTransform,
     saveSong, loadSong, deleteSong, listSongs,
     toFormatF, fromFormatF, loadMidi, dumpFormatF,
     getState, onChange,
