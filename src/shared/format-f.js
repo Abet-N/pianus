@@ -198,6 +198,7 @@ export function serializeF(song) {
     `@name   ${song.name ?? "untitled"}`,
     `@bpm    ${song.bpm}`,
     `@meter  ${meter.text}`,
+    `@key    ${song.key}`,
     "#",
     "# pos   pitch  len   amp   voice    off",
   ];
@@ -240,7 +241,7 @@ export function withSlots(notes) {
 // ---------------------------------------------------------------------------
 
 export function parseF(text) {
-  const song = { name: "untitled", bpm: 120, meter: "4/4", notes: [] };
+  const song = { name: "untitled", bpm: 120, meter: "4/4", key: "C", notes: [] };
 
   String(text ?? "")
     .split(/\r?\n/)
@@ -257,6 +258,7 @@ export function parseF(text) {
         if (key === "name") song.name = value;
         else if (key === "bpm") song.bpm = Number(value);
         else if (key === "meter") song.meter = parseMeter(value).text;
+        else if (key === "key") song.key = value;
         // unknown @keys are ignored on purpose so the format can grow
         return;
       }

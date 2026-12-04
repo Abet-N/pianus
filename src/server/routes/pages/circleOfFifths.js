@@ -1,5 +1,6 @@
 // /lernen/quintenzirkel — lazily loaded by completeRouteLoad (see route-utils.js)
 import { htmlGenPiano } from "../../../shared/pianoUtils.js";
+import { pianoControlsRouteLoad } from "../../../core/core-utils/route-utils.js";
 
 const MAJOR_SCALE_INTERVALS = [0, 2, 4, 5, 7, 9, 11, 12];
 const NATURAL_MINOR_SCALE_INTERVALS = [0, 2, 3, 5, 7, 8, 10, 12];
@@ -22,17 +23,29 @@ function circleOfFifthsRouteLoad() {
   // touching it.
   const isMounted = () => document.body.contains(root);
 
-  const keyByIndex = new Map(
-    Array.from(document.getElementsByClassName('piano-key')).map((key) => [
-      parseInt(key.id.split('-')[1]),
-      key,
-    ])
-  );
+  const pianoContainer = root.querySelector('.circle-of-fifths-piano');
+  // rebuilt whenever the piano is re-rendered, so highlighting never targets
+  // keys of a piano that has been swapped out
+  let keyByIndex = new Map();
+  const indexKeys = () => {
+    keyByIndex = new Map(
+      Array.from(pianoContainer.getElementsByClassName('piano-key')).map((key) => [
+        parseInt(key.id.split('-')[1]),
+        key,
+      ])
+    );
+  };
+  indexKeys();
 
   const svg = document.getElementById('circle-of-fifths');
   const centerBtn = document.getElementById('cof-center');
   const positions = Array.from(document.querySelectorAll('.cof-position'));
   const songSelect = document.getElementById('cof-song-select');
+
+  let mode = 'major';
+  let replayMode = 'scale'; // 'scale' or 'song'
+  let playToken = 0; // bumped on every new scale trigger so a stale timeout chain can detect it's obsolete
+  let songPositionEl = null; // circle position lit while a song plays
 
   const sequencus = window.sequencus;
   sequencus.init();
@@ -46,17 +59,45 @@ function circleOfFifthsRouteLoad() {
   });
   songSelect.value = '-';
 
-  songSelect.addEventListener('change', () => {
-    const pianoContainer = document.querySelector('.circle-of-fifths-piano');
-    if(songSelect.value === '-') {
-      pianoContainer.innerHTML = htmlGenPiano(3, 0, 5, 0);
-    } else {
-      pianoContainer.innerHTML = htmlGenPiano(2, 0, 5, 11);
-    }
-  })
+  const clearSongPosition = () => {
+    if (songPositionEl) songPositionEl.classList.remove('cof-active');
+    songPositionEl = null;
+  };
 
-  let mode = 'major';
-  let playToken = 0; // bumped on every new scale trigger so a stale timeout chain can detect it's obsolete
+  songSelect.addEventListener('change', () => {
+    sequencus.stopReview();
+    clearSongPosition();
+    replayMode = songSelect.value === '-' ? 'scale' : 'song';
+    // switch the layout first, so the new piano's toolbar measures its full width
+    root.classList.toggle('cof-song-mode', replayMode === 'song');
+    pianoContainer.innerHTML =
+      replayMode === 'song' ? htmlGenPiano(2, 0, 5, 11) : htmlGenPiano(3, 0, 5, 0);
+    indexKeys();
+    pianoControlsRouteLoad(); // the fresh piano's zoom/scroll toolbar needs wiring again
+  });
+
+  // un-light the circle once sequencus reports the song has finished
+  let unsubscribe = null;
+  unsubscribe = sequencus.onChange((state) => {
+    if (!isMounted()) {
+      if (unsubscribe) unsubscribe(); // no unmount hook: drop the listener on first stale notify
+      return;
+    }
+    if (!state.reviewing) clearSongPosition();
+  });
+
+  // Reloads the selected song fresh from storage every time, so each
+  // transposition starts from the song's own key instead of stacking onto the
+  // previous one (which would drift the song an octave away over a few clicks).
+  function playSongInKey(pitchClass, positionEl) {
+    ++playToken; // cancels a scale still running
+    if (!sequencus.loadSong(songSelect.value)) return;
+    sequencus.keyTransform(pitchClass);
+    clearSongPosition();
+    songPositionEl = positionEl;
+    positionEl.classList.add('cof-active');
+    sequencus.playSong(pianoContainer.querySelector('.piano-wrap') ?? pianoContainer);
+  }
 
   const applyMode = () => {
     svg.classList.toggle('cof-mode-major', mode === 'major');
@@ -124,7 +165,11 @@ function circleOfFifthsRouteLoad() {
         mode === 'major' ? positionEl.dataset.majorPitchClass : positionEl.dataset.minorPitchClass,
         10
       );
-      playScale(pitchClass, positionEl);
+      if (replayMode === 'song') {
+        playSongInKey(pitchClass, positionEl);
+      } else {
+        playScale(pitchClass, positionEl);
+      }
     };
     positionEl.addEventListener('click', trigger);
     positionEl.addEventListener('keydown', (event) => {
