@@ -6,7 +6,8 @@ const PIANO_MIN_ZOOM = 1;
 const PIANO_MAX_ZOOM = 2.5;
 const PIANO_SCROLL_WHITE_KEYS_PER_CLICK = 4;
 
-function pianoControlsRouteLoad() {
+// also exported for pages that re-render their piano after the route loaded
+export function pianoControlsRouteLoad() {
   const wrap = document.querySelector('.piano-wrap');
   if (!wrap) return;
 

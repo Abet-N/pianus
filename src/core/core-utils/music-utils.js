@@ -44,7 +44,7 @@ export function exposeMusicUtils() {
   function noteAddition(toneJSPitch, summand) {
     // tone indexing: C1 (min) = 0, C2 = 12, B7 (max) = 83
     const {note, octave} = toneJSPitch.match(/^(?<note>[A-Za-z]#?)(?<octave>\d+)$/).groups;
-    const newTone =  toneMapInv[note] + 12 * octave + summand;
+    const newTone =  toneMapInv[note] + 12 * (octave-1) + summand;
     const _newTone = Math.min(Math.max(newTone, 0), 83);
     const newPitch = `${toneMap[_newTone%12]}${Math.floor(_newTone/12)}`;
     return newPitch;
@@ -71,11 +71,14 @@ export function exposeMusicUtils() {
   }
 
   const synth = new Tone.Synth().toDestination();
+  // absolute urls: relative ones resolve against the url the app was first
+  // opened at, so a reload on e.g. /lernen/quintenzirkel would ask for
+  // /lernen/default.mp3, get index.html from the /* fallback, and never load
   const klavier = new Tone.Sampler({
-    urls: { C5: "./default.mp3" }, release: 1,
+    urls: { C5: "/default.mp3" }, release: 1,
   }).toDestination();
   const glas = new Tone.Sampler({
-    urls: { Db6: "glas_Cis.mp3", G6: "glas_G.mp3" }, release:1,
+    urls: { Db6: "/glas_Cis.mp3", G6: "/glas_G.mp3" }, release:1,
   }).toDestination();
 
 

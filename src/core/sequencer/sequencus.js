@@ -619,7 +619,11 @@ function createSequencus() {
       if (note.pitch === null) return; // rest: nothing to sound or highlight
       const durationMs = lengthToSeconds(note.length, config.bpm, meter.beatUnit) * 1000;
       const instrument = window.voices?.[note.voice];
-      if (instrument) {
+      if (instrument && instrument.loaded === false) {
+        // a Sampler whose samples haven't (or couldn't be) loaded throws on
+        // trigger — skip the sound but still highlight the key
+        console.warn(`[sequencus] voice "${note.voice}" not loaded yet, ${note.pitch} skipped`);
+      } else if (instrument) {
         instrument.triggerAttackRelease(
           note.pitch,
           lengthToToneDuration(note.length) ?? note.length,

@@ -1,5 +1,6 @@
 // /lernen/quintenzirkel — lazily loaded by completeRouteLoad (see route-utils.js)
 import { htmlGenPiano } from "../../../shared/pianoUtils.js";
+import { pianoControlsRouteLoad } from "../../../core/core-utils/route-utils.js";
 
 const MAJOR_SCALE_INTERVALS = [0, 2, 4, 5, 7, 9, 11, 12];
 const NATURAL_MINOR_SCALE_INTERVALS = [0, 2, 3, 5, 7, 8, 10, 12];
@@ -66,14 +67,13 @@ function circleOfFifthsRouteLoad() {
   songSelect.addEventListener('change', () => {
     sequencus.stopReview();
     clearSongPosition();
-    if (songSelect.value === '-') {
-      pianoContainer.innerHTML = htmlGenPiano(3, 0, 5, 0);
-      replayMode = 'scale';
-    } else {
-      pianoContainer.innerHTML = htmlGenPiano(2, 0, 5, 11);
-      replayMode = 'song';
-    }
+    replayMode = songSelect.value === '-' ? 'scale' : 'song';
+    // switch the layout first, so the new piano's toolbar measures its full width
+    root.classList.toggle('cof-song-mode', replayMode === 'song');
+    pianoContainer.innerHTML =
+      replayMode === 'song' ? htmlGenPiano(2, 0, 5, 11) : htmlGenPiano(3, 0, 5, 0);
     indexKeys();
+    pianoControlsRouteLoad(); // the fresh piano's zoom/scroll toolbar needs wiring again
   });
 
   // un-light the circle once sequencus reports the song has finished
