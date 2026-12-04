@@ -46,7 +46,7 @@ export function exposeMusicUtils() {
     const {note, octave} = toneJSPitch.match(/^(?<note>[A-Za-z]#?)(?<octave>\d+)$/).groups;
     const newTone =  toneMapInv[note] + 12 * (octave-1) + summand;
     const _newTone = Math.min(Math.max(newTone, 0), 83);
-    const newPitch = `${toneMap[_newTone%12]}${Math.floor(_newTone/12)}`;
+    const newPitch = `${toneMap[_newTone%12]}${Math.floor(_newTone/12) + 1}`;
     return newPitch;
   }
 
