@@ -132,3 +132,4 @@ exposeSequencus();
 
 // execute last
 handleLocation();
+window.testFunction();
