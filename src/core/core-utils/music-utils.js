@@ -75,27 +75,38 @@ export function exposeMusicUtils() {
   // opened at, so a reload on e.g. /lernen/quintenzirkel would ask for
   // /lernen/default.mp3, get index.html from the /* fallback, and never load
   const klavier = new Tone.Sampler({
-    urls: { C5: "/default.mp3" }, release: 1,
+    urls: { C3: "/instruments/default.mp3" }, release: 1,
   }).toDestination();
   const glas = new Tone.Sampler({
-    urls: { Db6: "/glas_Cis.mp3", G6: "/glas_G.mp3" }, release:1,
+    urls: { Db6: "/instruments/glas/glas_Cis.mp3", G6: "/instruments/glas/glas_G.mp3" }, release:1,
+  }).toDestination();
+  const klavier2 = new Tone.Sampler({
+    urls: {
+      C3: "/instruments/klavier/klavier_C3.mp3",
+      G3: "/instruments/klavier/klavier_G3.mp3",
+      C4: "/instruments/klavier/klavier_C4.mp3",
+      G4: "/instruments/klavier/klavier_G4.mp3",
+      C5: "/instruments/klavier/klavier_C5.mp3",
+      G5: "/instruments/klavier/klavier_G5.mp3",
+    },
+    release: 1,
   }).toDestination();
 
 
   function playSound(index, duration = "2n") {
-    const tone = `${toneMap[index % 12]}${2 + Math.floor(index / 12)}`;
+    const tone = `${toneMap[index % 12]}${Math.floor(index / 12)}`;
     console.log(window.currentVoice);
     window.currentVoice.triggerAttackRelease(tone, duration);
     return Tone.Time(duration).toSeconds() * 1000;
   }
 
   function triggerAttack(index) {
-    const tone = `${toneMap[index % 12]}${2 + Math.floor(index / 12)}`;
+    const tone = `${toneMap[index % 12]}${Math.floor(index / 12)}`;
     window.currentVoice.triggerAttack(tone);
   }
 
   function triggerRelease(index) {
-    const tone = `${toneMap[index % 12]}${2 + Math.floor(index / 12)}`;
+    const tone = `${toneMap[index % 12]}${Math.floor(index / 12)}`;
     if (window.currentVoice instanceof Tone.Sampler) {
       window.currentVoice.triggerRelease(tone);
     } else {
@@ -111,6 +122,7 @@ export function exposeMusicUtils() {
   window.voices.klavier = klavier;
   window.voices.glas = glas;
   window.voices.synth = synth;
+  window.voices.klavier2 = klavier2;
 
   window.activateSounds = activateSounds;
   window.playExampleSound = playExampleSound;

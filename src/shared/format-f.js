@@ -57,10 +57,10 @@ const PITCH_CLASSES = {
 };
 
 // htmlGenPiano encodes a semitone index in every key id (`key-<index>-wl|wm|wr|b`)
-// and music-utils turns that index into `${name}${2 + floor(index / 12)}`. The
+// and music-utils turns that index into `${name}${floor(index / 12)}`. The
 // same offset is applied here so a Format F pitch round-trips to the key a user
-// actually clicked.
-const KEY_INDEX_OCTAVE_OFFSET = 2;
+// actually clicked — keep the two in sync.
+const KEY_INDEX_OCTAVE_OFFSET = 0;
 
 // midi note 60 is C4, i.e. octave = floor(note / 12) - 1
 const MIDI_OCTAVE_OFFSET = -1;

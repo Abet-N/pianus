@@ -103,6 +103,9 @@ function sequencerRouteLoad() {
     sequencus.setPitchFromKeyIndex(keyIndex); // notifies -> render() marks the key
     if (window.activateSounds) await window.activateSounds();
     if (!isMounted()) return;
+    // preview in the pending tone's voice; route-utils resets the global
+    // voice to klavier on every route load, so this doesn't leak to other pages
+    window.changeVoice(sequencus.getSelection().voice);
     window.playSound(keyIndex);
   };
 

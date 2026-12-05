@@ -8,5 +8,5 @@ function insertKeySelectOptions() {
 }
 
 // five octaves — the piano here picks the pending tone's pitch, it doesn't play
-const sequencerHtml = interpolator(interpolator(_sequencerHtml,insertKeySelectOptions()), htmlGenPiano(1, 0, 6, 0));
+const sequencerHtml = interpolator(interpolator(_sequencerHtml,insertKeySelectOptions()), htmlGenPiano(1, 0, 7, 0));
 export { sequencerHtml };

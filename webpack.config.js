@@ -48,9 +48,7 @@ var appConfig = {
       patterns: [
         { from: "src/index.html", to: "index.html" },
         { from: "src/styles.css", to: "styles.css" },
-        { from: "src/server/resources/default.mp3", to: "default.mp3"},
-        { from: "src/server/resources/glas_Cis.mp3", to: "glas_Cis.mp3"},
-        { from: "src/server/resources/glas_G.mp3", to: "glas_G.mp3"}
+        { from: "src/server/resources/instruments", to: "instruments"},
       ]
     })
   ],
