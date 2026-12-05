@@ -1,8 +1,8 @@
-import { yo, exposeMusicUtils } from "./core/music-utils/music-utils.js";
+import { yo, exposeMusicUtils } from "./core/core-utils/music-utils.js";
 import { exposeSequencus } from "./core/sequencer/sequencus.js";
-import { completeRouteLoad } from "./core/route-utils/route-utils.js";
+import { loadPageModule, completeRouteLoad } from "./core/core-utils/route-utils.js";
 import { DateTime } from "luxon";
-import { iteratePath } from "./server/projectUtils.js";
+import { iteratePath } from "./core/core-utils/path-utils.js";
 
 console.log(yo);
 console.log(DateTime.now());
@@ -14,6 +14,8 @@ const pathTree = {};
 // handle location change by fetching content and piecing it together
 const handleLocation = async () => {
   const path = window.location.pathname;
+  // start loading the page's js right away, in parallel with the html fetch
+  const pagePromise = loadPageModule(path);
   // ----------------------------------------------------------
   // ---------- pathTree query: request depth -----------------
   let currentNode = pathTree;
@@ -49,10 +51,9 @@ const handleLocation = async () => {
         }
         currentNode = currentNode[value];
       }
-      console.log(index);
       document.getElementById(`router-outlet-${index}`).innerHTML = content;
     })
-    completeRouteLoad(path);
+    completeRouteLoad(path, pagePromise);
     // --------------------------------------------------------
     // --------------------------------------------------------
   }
@@ -131,3 +132,4 @@ exposeSequencus();
 
 // execute last
 handleLocation();
+window.testFunction();

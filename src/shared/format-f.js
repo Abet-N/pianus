@@ -57,10 +57,10 @@ const PITCH_CLASSES = {
 };
 
 // htmlGenPiano encodes a semitone index in every key id (`key-<index>-wl|wm|wr|b`)
-// and music-utils turns that index into `${name}${2 + floor(index / 12)}`. The
+// and music-utils turns that index into `${name}${floor(index / 12)}`. The
 // same offset is applied here so a Format F pitch round-trips to the key a user
-// actually clicked.
-const KEY_INDEX_OCTAVE_OFFSET = 2;
+// actually clicked — keep the two in sync.
+const KEY_INDEX_OCTAVE_OFFSET = 0;
 
 // midi note 60 is C4, i.e. octave = floor(note / 12) - 1
 const MIDI_OCTAVE_OFFSET = -1;
@@ -198,6 +198,7 @@ export function serializeF(song) {
     `@name   ${song.name ?? "untitled"}`,
     `@bpm    ${song.bpm}`,
     `@meter  ${meter.text}`,
+    `@key    ${song.key}`,
     "#",
     "# pos   pitch  len   amp   voice    off",
   ];
@@ -240,7 +241,7 @@ export function withSlots(notes) {
 // ---------------------------------------------------------------------------
 
 export function parseF(text) {
-  const song = { name: "untitled", bpm: 120, meter: "4/4", notes: [] };
+  const song = { name: "untitled", bpm: 120, meter: "4/4", key: "C", notes: [] };
 
   String(text ?? "")
     .split(/\r?\n/)
@@ -257,6 +258,7 @@ export function parseF(text) {
         if (key === "name") song.name = value;
         else if (key === "bpm") song.bpm = Number(value);
         else if (key === "meter") song.meter = parseMeter(value).text;
+        else if (key === "key") song.key = value;
         // unknown @keys are ignored on purpose so the format can grow
         return;
       }
